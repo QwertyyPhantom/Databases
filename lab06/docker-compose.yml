@@ -1,0 +1,62 @@
+# ЛР6 — MongoDB для СТО «АвтоДрайв»
+#   mongo1, mongo2, mongo3 — набір реплік sto-rs (рівень 3, реплікація); mongo1 стає основним вузлом
+#   rs-init                — одноразовий контейнер: ініціалізує набір реплік і завершується
+# Запуск:   docker compose up -d
+# Оболонка: docker compose exec mongo1 mongosh autodrive
+# Кроки:    docker compose exec mongo1 mongosh autodrive --quiet -f /mongo/01_create.js   (і далі за номерами)
+
+x-node: &node
+  image: mongo:8.0
+  command: ["mongod", "--replSet", "sto-rs", "--bind_ip_all"]
+  environment:
+    TZ: Europe/Kyiv
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+    interval: 5s
+    retries: 20
+
+services:
+  mongo1:
+    <<: *node
+    container_name: lab6_mongo1
+    hostname: mongo1
+    ports:
+      - "27020:27017"              # для MongoDB Compass: mongodb://localhost:27020/?directConnection=true
+    volumes:
+      - mongo1:/data/db
+      - ./mongo:/mongo:ro,z        # скрипти лабораторної
+      - ./backups:/backups:z       # резервні копії mongodump
+
+  mongo2:
+    <<: *node
+    container_name: lab6_mongo2
+    hostname: mongo2
+    volumes:
+      - mongo2:/data/db
+      - ./mongo:/mongo:ro,z
+
+  mongo3:
+    <<: *node
+    container_name: lab6_mongo3
+    hostname: mongo3
+    volumes:
+      - mongo3:/data/db
+      - ./mongo:/mongo:ro,z
+
+  rs-init:
+    image: mongo:8.0
+    container_name: lab6_rs_init
+    depends_on:
+      mongo1: { condition: service_healthy }
+      mongo2: { condition: service_healthy }
+      mongo3: { condition: service_healthy }
+    volumes:
+      - ./replica:/replica:ro,z
+    command: ["mongosh", "--host", "mongo1", "--quiet", "--file", "/replica/init.js"]
+    restart: "no"
+
+volumes:
+  mongo1:
+  mongo2:
+  mongo3:
