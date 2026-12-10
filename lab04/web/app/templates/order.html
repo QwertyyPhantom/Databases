@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+{% set staff = user.role in ('admin', 'manager') %}
+{% set open = o.status not in ('done', 'cancelled') %}
+<div class="head">
+  <h1>Наряд № {{ o.order_id }} <span class="st {{ o.status }}">{{ STATUSES[o.status] }}</span></h1>
+  <a class="btn ghost" href="/orders/{{ o.order_id }}/pdf" target="_blank">Друк (PDF)</a>
+</div>
+<div class="cols">
+  <div class="card">
+    <table class="kv">
+      <tr><th>Клієнт</th><td>{{ o.client }} · {{ o.client_phone }}</td></tr>
+      <tr><th>Автомобіль</th><td>{{ o.car }} · <b>{{ o.plate }}</b></td></tr>
+      <tr><th>Менеджер</th><td>{{ o.manager or '—' }}</td></tr>
+      <tr><th>Відкрито</th><td>{{ o.opened_at.strftime('%d.%m.%Y %H:%M') }}{% if o.closed_at %} · закрито {{ o.closed_at.strftime('%d.%m.%Y %H:%M') }}{% endif %}</td></tr>
+      <tr><th>Скарга</th><td>{{ o.complaint }}</td></tr>
+    </table>
+  </div>
+  <div class="card totals">
+    <div><span>Роботи</span><b>{{ o.works_sum }}</b></div>
+    <div><span>Запчастини</span><b>{{ o.parts_sum }}</b></div>
+    <div><span>Разом</span><b>{{ o.total_amount }} ₴</b></div>
+    <div><span>Знижка клієнта</span><b>{{ o.discount_pct }} %</b></div>
+    <div><span>Сплачено</span><b>{{ o.paid }} ₴</b></div>
+  </div>
+</div>
+<div class="card">
+  <h3>Роботи</h3>
+  <table class="grid">
+    <tr><th>Робота</th><th>Виконавець</th><th class="r">Год</th><th class="r">Сума</th></tr>
+    {% for w in works %}<tr><td>{{ w.name }}</td><td>{{ w.mechanic }}</td><td class="r">{{ w.hours }}</td><td class="r">{{ w.price }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Робіт ще немає</td></tr>{% endfor %}
+  </table>
+  {% if staff and open %}
+  <form method="post" action="/orders/{{ o.order_id }}/action" class="filters" data-validate novalidate>
+    <input type="hidden" name="action" value="service">
+    <select name="service_id" required data-msg="Оберіть роботу"><option value="">робота…</option>
+      {% for s in services %}<option value="{{ s.service_id }}">{{ s.name }} ({{ s.norm_hours }} год × {{ s.hour_price }})</option>{% endfor %}</select>
+    <select name="mechanic_id" required data-msg="Оберіть виконавця"><option value="">виконавець…</option>
+      {% for m in mechanics %}<option value="{{ m.employee_id }}">{{ m.full_name }}</option>{% endfor %}</select>
+    <input name="hours" type="number" step="0.1" min="0.1" max="40" placeholder="год (за нормою)" class="small" data-msg="0.1–40">
+    <button>+ Додати роботу</button>
+  </form>
+  {% endif %}
+</div>
+<div class="card">
+  <h3>Запчастини</h3>
+  <table class="grid">
+    <tr><th>Артикул</th><th>Запчастина</th><th class="r">К-сть</th><th class="r">Ціна</th><th class="r">Сума</th>{% if staff and open %}<th></th>{% endif %}</tr>
+    {% for p in parts %}<tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td class="r">{{ p.qty }}</td><td class="r">{{ p.unit_price }}</td><td class="r">{{ p.qty * p.unit_price }}</td>
+      {% if staff and open %}<td><form method="post" action="/orders/{{ o.order_id }}/action" class="inline"><input type="hidden" name="action" value="remove_part"><input type="hidden" name="part_id" value="{{ p.part_id }}"><button class="link danger">прибрати</button></form></td>{% endif %}</tr>
+    {% else %}<tr><td colspan="6" class="muted">Запчастин немає</td></tr>{% endfor %}
+  </table>
+  {% if staff and open %}
+  <form method="post" action="/orders/{{ o.order_id }}/action" class="filters" data-validate novalidate>
+    <input type="hidden" name="action" value="part">
+    <select name="part_id" required data-msg="Оберіть запчастину"><option value="">запчастина…</option>
+      {% for p in stock %}<option value="{{ p.part_id }}">{{ p.name }} — {{ p.brand }} ({{ p.unit_price }} ₴, є {{ p.stock_qty }})</option>{% endfor %}</select>
+    <input name="qty" type="number" min="1" value="1" required class="small" data-msg="Від 1">
+    <button>+ Додати запчастину</button>
+  </form>
+  {% endif %}
+</div>
+{% if open %}
+<div class="card row">
+  <form method="post" action="/orders/{{ o.order_id }}/action" class="inline">
+    <input type="hidden" name="action" value="status">
+    <select name="status"><option value="in_progress">у роботі</option><option value="waiting_parts">чекає запчастин</option></select>
+    <button class="ghost">Змінити статус</button>
+  </form>
+  {% if staff %}
+  <form method="post" action="/orders/{{ o.order_id }}/action" class="inline" data-confirm="Закрити наряд і прийняти оплату?">
+    <input type="hidden" name="action" value="close">
+    <select name="method"><option value="card">картка</option><option value="cash">готівка</option><option value="transfer">переказ</option></select>
+    <button>Закрити й оплатити</button>
+  </form>
+  <form method="post" action="/orders/{{ o.order_id }}/action" class="inline" data-confirm="Скасувати наряд? Запчастини повернуться на склад.">
+    <input type="hidden" name="action" value="cancel"><button class="link danger">Скасувати наряд</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+<div class="card">
+  <h3>Історія змін наряду (журнал)</h3>
+  <table class="grid small">
+    <tr><th>Час</th><th>Хто</th><th>Дія</th><th>Таблиця</th><th>Деталі</th></tr>
+    {% for h in history %}<tr><td>{{ h.at.strftime('%d.%m %H:%M:%S') }}</td><td>{{ h.username }}</td><td>{{ h.action }}</td><td>{{ h.table_name }}</td>
+      <td class="muted mono">{{ (h.details | js)[:110] }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

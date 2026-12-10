@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Новий наряд</h1>
+<form method="post" class="card narrow" data-validate novalidate>
+  <label>Автомобіль
+    <select name="car_id" required data-msg="Оберіть автомобіль">
+      <option value="">— оберіть —</option>
+      {% for c in cars %}<option value="{{ c.car_id }}">{{ c.full_name }} — {{ c.car }} ({{ c.plate }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Скарга клієнта / що зробити <textarea name="complaint" rows="3" required minlength="3" data-msg="Опишіть проблему"></textarea></label>
+  <div class="row"><button>Відкрити наряд</button><a href="/orders">Скасувати</a></div>
+  <p class="muted small">Наряд створює збережена функція <code>create_order</code>: вона не дозволить відкрити другий наряд на авто, у якого вже є незакритий.</p>
+</form>
+{% endblock %}

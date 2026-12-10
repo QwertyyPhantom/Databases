@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація{% endblock %}
+{% block content %}
+<form method="post" class="card auth" data-validate novalidate>
+  <h1>Реєстрація</h1>
+  <p class="muted small">Новий користувач отримує роль «майстер». Розширені права надає адміністратор.</p>
+  <label>Логін <input name="username" value="{{ form.username or '' }}" required pattern="[a-z0-9_]{3,30}"
+         data-msg="3–30 символів: латиниця в нижньому регістрі, цифри, _"></label>
+  {% if errors.username %}<div class="err">{{ errors.username }}</div>{% endif %}
+  <label>Пароль <input name="password" type="password" required minlength="8" data-msg="Щонайменше 8 символів"></label>
+  {% if errors.password %}<div class="err">{{ errors.password }}</div>{% endif %}
+  <label>Повтор пароля <input name="password2" type="password" required data-same="password" data-msg="Паролі не збігаються"></label>
+  {% if errors.password2 %}<div class="err">{{ errors.password2 }}</div>{% endif %}
+  <button>Створити обліковий запис</button>
+  <p class="muted small"><a href="/login">← До входу</a></p>
+</form>
+{% endblock %}

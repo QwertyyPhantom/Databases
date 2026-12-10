@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Користувачі та ролі</h1>
+<div class="card">
+<table class="grid">
+  <tr><th>Логін</th><th>Працівник</th><th>Створено</th><th>Останній вхід</th><th>Роль</th></tr>
+  {% for u in rows %}
+  <tr><td>{{ u.username }}</td><td>{{ u.full_name or '—' }}</td><td>{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+      <td>{{ u.last_login.strftime('%d.%m.%Y %H:%M') if u.last_login else '—' }}</td>
+      <td><form method="post" action="/admin/users/{{ u.user_id }}/role" class="inline">
+        <select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u.role == k }}>{{ v }}</option>{% endfor %}</select>
+        <button class="ghost small">зберегти</button></form></td></tr>
+  {% endfor %}
+</table>
+<p class="muted small">Адміністратор — усі розділи; менеджер — клієнти, авто, наряди, склад, звіти; майстер — перегляд і зміна статусу нарядів.</p>
+</div>
+{% endblock %}

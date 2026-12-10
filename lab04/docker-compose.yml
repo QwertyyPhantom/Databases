@@ -1,0 +1,75 @@
+# ЛР4 — інформаційна система СТО «АвтоДрайв»
+#   db       — PostgreSQL 17; при першому запуску виконує database/01…06 (схема, процедури, тригери, представлення, індекси, дані)
+#   web      — вебзастосунок FastAPI: http://localhost:8000 (API-документація: http://localhost:8000/docs)
+#   backup   — автоматичне резервне копіювання pg_dump у папку ./backups
+#   console  — консольний застосунок (запуск: docker compose run --rm console)
+# Усе працює в контейнерах: на комп'ютері потрібен лише Docker (Windows, macOS Intel/Apple Silicon, Linux).
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: sto_db
+    environment:
+      POSTGRES_DB: sto
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres          # навчальний пароль
+      TZ: Europe/Kyiv
+      PGTZ: Europe/Kyiv
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "sto"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    container_name: sto_web
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/sto
+      SECRET_KEY: change-me-in-production
+      TZ: Europe/Kyiv
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backups:/backups:z
+    restart: unless-stopped
+
+  # Резервна копія щодня о 02:00 і за запитом з вебзастосунку (файл /backups/.request).
+  # Зберігаються 7 останніх копій.
+  backup:
+    image: postgres:17-alpine
+    container_name: sto_backup
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: postgres
+      TZ: Europe/Kyiv
+    volumes:
+      - ./backups:/backups:z
+      - ./scripts/backup_loop.sh:/backup_loop.sh:ro,z
+    command: ["sh", "/backup_loop.sh"]
+    restart: unless-stopped
+
+  console:
+    build: ./console
+    container_name: sto_console
+    profiles: ["console"]                 # не стартує з docker compose up, лише docker compose run
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/sto
+    stdin_open: true
+    tty: true
+
+volumes:
+  pgdata:

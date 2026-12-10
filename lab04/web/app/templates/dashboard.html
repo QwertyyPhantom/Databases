@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Головна</h1>
+<div class="kpis">
+  <a class="kpi" href="/orders?status=open"><b>{{ kpi.open_orders }}</b><span>відкритих нарядів</span></a>
+  <div class="kpi"><b>{{ '{:,.0f}'.format(kpi.revenue_year).replace(',', ' ') }} ₴</b><span>виручка з початку року</span></div>
+  <a class="kpi" href="/list/clients"><b>{{ kpi.clients }}</b><span>клієнтів</span></a>
+  <a class="kpi {{ 'warn' if kpi.low_stock }}" href="/list/parts?sort=stock_qty"><b>{{ kpi.low_stock }}</b><span>позицій треба дозамовити</span></a>
+</div>
+<div class="charts">
+  <div class="card"><h3>Виручка по місяцях, ₴</h3><canvas id="c_revenue"></canvas></div>
+  <div class="card"><h3>Наряди за статусом</h3><canvas id="c_status"></canvas></div>
+  <div class="card"><h3>Дохід за категоріями робіт, ₴</h3><canvas id="c_category"></canvas></div>
+  <div class="card"><h3>Відпрацьовані години майстрів</h3><canvas id="c_mechanics"></canvas></div>
+</div>
+<div class="card">
+  <h3>Останні наряди</h3>
+  <table class="grid">
+    <tr><th>№</th><th>Відкрито</th><th>Клієнт</th><th>Авто</th><th>Статус</th><th class="r">Сума</th></tr>
+    {% for o in recent %}
+    <tr><td><a href="/orders/{{ o.order_id }}">{{ o.order_id }}</a></td><td>{{ o.opened_at.strftime('%d.%m.%Y') }}</td>
+        <td>{{ o.client }}</td><td>{{ o.car }} · {{ o.plate }}</td>
+        <td><span class="st {{ o.status }}">{{ STATUSES[o.status] }}</span></td><td class="r">{{ o.total_amount }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/chart.umd.min.js"></script>
+<script>drawDashboard({{ charts | safe }});</script>
+{% endblock %}

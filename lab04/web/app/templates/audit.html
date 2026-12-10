@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Журнал дій</h1>
+<form class="filters card" method="get">
+  <select name="who"><option value="">усі користувачі</option>{% for u in users %}<option {{ 'selected' if u == who }}>{{ u }}</option>{% endfor %}</select>
+  <select name="table"><option value="">усі таблиці</option>{% for t in tables %}<option {{ 'selected' if t == table }}>{{ t }}</option>{% endfor %}</select>
+  <select name="action"><option value="">усі дії</option>{% for a in ['INSERT','UPDATE','DELETE','LOGIN','LOGIN_FAIL','LOGOUT','REGISTER','EXPORT','BACKUP_REQUEST'] %}<option {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select>
+  <button>Фільтрувати</button><a href="/admin/audit">скинути</a>
+</form>
+<div class="card">
+<table class="grid small">
+  <tr><th>#</th><th>Час</th><th>Користувач</th><th>Дія</th><th>Таблиця</th><th>Запис</th><th>Деталі</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.log_id }}</td><td>{{ r.at.strftime('%d.%m.%Y %H:%M:%S') }}</td><td>{{ r.username }}</td>
+      <td><span class="act {{ r.action }}">{{ r.action }}</span></td><td>{{ r.table_name }}</td><td>{{ r.record_id or '' }}</td>
+      <td class="muted mono">{{ (r.details | js)[:120] }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted small">Зміни даних записують тригери <code>trg_audit</code> у базі; вхід, вихід і експорт — вебзастосунок. Показано останні 100 записів.</p>
+</div>
+{% endblock %}

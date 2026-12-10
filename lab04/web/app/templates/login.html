@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вхід — СТО «АвтоДрайв»{% endblock %}
+{% block content %}
+<form method="post" class="card auth" data-validate novalidate>
+  <h1>🔧 АвтоДрайв</h1>
+  <p class="muted">Інформаційна система СТО. Увійдіть, щоб продовжити.</p>
+  {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+  <label>Логін <input name="username" value="{{ username or '' }}" required autocomplete="username"></label>
+  <label>Пароль <input name="password" type="password" required autocomplete="current-password"></label>
+  <button>Увійти</button>
+  <p class="muted small">Немає облікового запису? <a href="/register">Зареєструватися</a></p>
+</form>
+{% endblock %}

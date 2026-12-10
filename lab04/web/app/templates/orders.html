@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Наряди</h1>
+  {% if user.role in ('admin', 'manager') %}<a class="btn" href="/orders/new">+ Відкрити наряд</a>{% endif %}
+</div>
+<form class="filters card" method="get">
+  <input name="q" value="{{ q }}" placeholder="Клієнт, номер, авто, скарга…">
+  <select name="status">
+    <option value="">усі статуси</option>
+    <option value="open" {{ 'selected' if status == 'open' }}>лише відкриті</option>
+    {% for k, v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="mechanic">
+    <option value="">усі виконавці</option>
+    {% for m in mechanics %}<option value="{{ m.employee_id }}" {{ 'selected' if mechanic == (m.employee_id | string) }}>{{ m.full_name }}</option>{% endfor %}
+  </select>
+  <label class="inline">з <input type="date" name="date_from" value="{{ date_from }}"></label>
+  <label class="inline">по <input type="date" name="date_to" value="{{ date_to }}"></label>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{{ dir }}">
+  <button>Фільтрувати</button><a href="/orders">скинути</a>
+</form>
+<div class="card">
+<p class="muted">Знайдено нарядів: {{ rows | length }} на суму {{ total }} грн</p>
+<table class="grid">
+  {% macro th(col, label) %}<th><a href="?q={{ q }}&status={{ status }}&mechanic={{ mechanic }}&date_from={{ date_from }}&date_to={{ date_to }}&sort={{ col }}&dir={{ 'asc' if sort == col and dir == 'desc' else 'desc' }}">{{ label }} {% if sort == col %}{{ '▼' if dir == 'desc' else '▲' }}{% endif %}</a></th>{% endmacro %}
+  <tr>{{ th('order_id', '№') }}{{ th('opened_at', 'Відкрито') }}{{ th('client', 'Клієнт') }}<th>Авто</th><th>Скарга</th>{{ th('status', 'Статус') }}{{ th('total', 'Сума, грн') }}<th>Сплачено</th></tr>
+  {% for o in rows %}
+  <tr><td><a href="/orders/{{ o.order_id }}">{{ o.order_id }}</a></td><td>{{ o.opened_at.strftime('%d.%m.%Y') }}</td>
+      <td>{{ o.client }}</td><td>{{ o.car }} · {{ o.plate }}</td><td class="muted">{{ o.complaint }}</td>
+      <td><span class="st {{ o.status }}">{{ STATUSES[o.status] }}</span></td><td class="r">{{ o.total_amount }}</td><td class="r">{{ o.paid }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">Нічого не знайдено</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

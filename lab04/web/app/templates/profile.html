@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Профіль</h1>
+<div class="card narrow">
+  <table class="kv">
+    <tr><th>Логін</th><td>{{ me.username }}</td></tr>
+    <tr><th>Роль</th><td>{{ ROLES[me.role] }}</td></tr>
+    <tr><th>Працівник</th><td>{{ me.full_name or '—' }}</td></tr>
+    <tr><th>Зареєстровано</th><td>{{ me.created_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+    <tr><th>Ключ API</th><td><code>{{ me.api_token or '—' }}</code></td></tr>
+  </table>
+  <form method="post" action="/profile/token"><button class="ghost">Створити новий ключ API</button></form>
+  <p class="muted small">Ключ передається в заголовку <code>X-API-Key</code>. Документація API: <a href="/docs">/docs</a></p>
+</div>
+{% endblock %}

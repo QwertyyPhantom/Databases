@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Резервні копії</h1>
+<div class="card narrow">
+  <p>Контейнер <code>backup</code> щодня о 02:00 робить копію бази командою <code>pg_dump -Fc</code> і зберігає 7 останніх.
+     Копію можна створити й вручну.</p>
+  <form method="post"><button {{ 'disabled' if pending }}>{{ 'Копія створюється…' if pending else 'Створити копію зараз' }}</button></form>
+  <table class="grid">
+    <tr><th>Файл</th><th>Створено</th><th class="r">Розмір</th><th></th></tr>
+    {% for f in files %}<tr><td class="mono">{{ f.name }}</td><td>{{ f.time.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+      <td class="r">{{ (f.size / 1024) | round(1) }} КБ</td><td><a href="/admin/backups/{{ f.name }}">завантажити</a></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Копій ще немає</td></tr>{% endfor %}
+  </table>
+  <p class="muted small">Відновлення: <code>bash scripts/restore.sh backups/&lt;файл&gt;.dump</code></p>
+</div>
+{% endblock %}
+{% block scripts %}{% if pending %}<script>setTimeout(() => location.reload(), 6000);</script>{% endif %}{% endblock %}

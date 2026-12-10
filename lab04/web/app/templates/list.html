@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>{{ e.title }}</h1>
+  {% if can_edit %}<a class="btn" href="/list/{{ name }}/new">+ Додати {{ e.one }}</a>{% endif %}
+</div>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Пошук…" autofocus>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{{ dir }}">
+  <button>Знайти</button>{% if q %}<a href="/list/{{ name }}">скинути</a>{% endif %}
+</form>
+<div class="card">
+<table class="grid">
+  <tr>
+    {% for col, label in e.columns %}
+    <th><a href="?q={{ q }}&sort={{ col }}&dir={{ 'desc' if sort == col and dir == 'asc' else 'asc' }}">{{ label }}
+        {% if sort == col %}{{ '▲' if dir == 'asc' else '▼' }}{% endif %}</a></th>
+    {% endfor %}
+    {% if can_edit %}<th></th>{% endif %}
+  </tr>
+  {% for r in rows %}
+  <tr class="{{ 'low' if r.low }}">
+    {% for col, label in e.columns %}<td>{{ r[col] if r[col] is not none else '' }}</td>{% endfor %}
+    {% if can_edit %}
+    <td class="actions">
+      {% if name == 'parts' %}
+      <form method="post" action="/list/parts/{{ r.id }}/receive" class="inline"><input name="qty" type="number" min="1" value="5" class="tiny"><button class="ghost small">+ на склад</button></form>
+      {% endif %}
+      <a href="/list/{{ name }}/{{ r.id }}/edit">змінити</a>
+      <form method="post" action="/list/{{ name }}/{{ r.id }}/delete" class="inline" data-confirm="Видалити запис № {{ r.id }}?"><button class="link danger">видалити</button></form>
+    </td>
+    {% endif %}
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">Нічого не знайдено</td></tr>{% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ dir }}&page={{ page - 1 }}">← попередня</a>{% endif %}
+  <span>сторінка {{ page }}</span>
+  {% if has_next %}<a href="?q={{ q }}&sort={{ sort }}&dir={{ dir }}&page={{ page + 1 }}">наступна →</a>{% endif %}
+</div>
+</div>
+{% endblock %}

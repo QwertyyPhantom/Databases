@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Звіти</h1>
+<form class="filters card" method="get" data-validate novalidate>
+  <label class="inline">Період з <input type="date" name="date_from" value="{{ date_from }}" required></label>
+  <label class="inline">по <input type="date" name="date_to" value="{{ date_to }}" required></label>
+  <button>Показати</button>
+  <a class="btn ghost" href="/reports/excel?date_from={{ date_from }}&date_to={{ date_to }}">⬇ Excel</a>
+  <a class="btn ghost" href="/reports/pdf?date_from={{ date_from }}&date_to={{ date_to }}" target="_blank">⬇ PDF</a>
+</form>
+<div class="kpis">
+  <div class="kpi"><b>{{ s.totals.orders }}</b><span>нарядів відкрито</span></div>
+  <div class="kpi"><b>{{ s.totals.done }}</b><span>виконано</span></div>
+  <div class="kpi"><b>{{ s.totals.paid }} ₴</b><span>отримано оплат</span></div>
+  <div class="kpi"><b>{{ s.totals.avg_check }} ₴</b><span>середній чек</span></div>
+</div>
+<div class="cols">
+  <div class="card"><h3>Виручка по місяцях</h3>
+    <table class="grid"><tr><th>Місяць</th><th class="r">Оплат</th><th class="r">Виручка</th></tr>
+    {% for m in s.months %}<tr><td>{{ m.month }}</td><td class="r">{{ m.payments }}</td><td class="r">{{ m.revenue }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Виробіток працівників</h3>
+    <table class="grid"><tr><th>Працівник</th><th class="r">Нарядів</th><th class="r">Годин</th><th class="r">Роботи, ₴</th></tr>
+    {% for m in s.mechanics %}<tr><td>{{ m.full_name }}</td><td class="r">{{ m.orders }}</td><td class="r">{{ m.hours }}</td><td class="r">{{ m.works }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

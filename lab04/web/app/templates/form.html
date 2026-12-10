@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Редагування' if item_id else 'Новий запис' }}: {{ e.title | lower }}</h1>
+<form method="post" action="/list/{{ name }}/save" class="card narrow" data-validate novalidate>
+  {% if errors._ %}<div class="msg error">{{ errors._ }}</div>{% endif %}
+  <input type="hidden" name="item_id" value="{{ item_id or '' }}">
+  {% for field, label, kind in e.fields %}
+  <label>{{ label }}
+    {% if kind == 'client' %}
+      <select name="{{ field }}" required data-msg="Оберіть власника">
+        <option value="">— оберіть —</option>
+        {% for c in clients %}<option value="{{ c.client_id }}" {{ 'selected' if (row[field] | string) == (c.client_id | string) }}>{{ c.full_name }}</option>{% endfor %}
+      </select>
+    {% elif field == 'phone' %}
+      <input name="phone" type="tel" value="{{ row.phone or '+380' }}" required pattern="\+380\d{9}" data-msg="Формат +380XXXXXXXXX">
+    {% elif field == 'email' %}
+      <input name="email" type="email" value="{{ row.email or '' }}" data-msg="Неправильний email">
+    {% elif field == 'vin' %}
+      <input name="vin" value="{{ row.vin or '' }}" required pattern="[A-HJ-NPR-Z0-9]{17}" maxlength="17" data-upper
+             data-msg="17 символів: латинські літери (без I, O, Q) і цифри">
+    {% elif field == 'plate' %}
+      <input name="plate" value="{{ row.plate or '' }}" required pattern="[A-ZА-ЯІЇЄ]{2}\d{4}[A-ZА-ЯІЇЄ]{2}" data-upper
+             data-msg="Формат АА1234АА">
+    {% elif field == 'sku' %}
+      <input name="sku" value="{{ row.sku or '' }}" required pattern="[A-Z0-9-]{3,20}" data-upper data-msg="3–20 символів: латиниця, цифри, дефіс">
+    {% elif kind == 'number' %}
+      <input name="{{ field }}" type="number" value="{{ row[field] if row[field] is not none else ('0' if field != 'year' else '') }}" required
+             {% if field == 'discount_pct' %}min="0" max="20" data-msg="Від 0 до 20"{% elif field == 'year' %}min="1980" max="2027" data-msg="Від 1980 до 2027"{% else %}min="0" data-msg="Невід'ємне число"{% endif %}>
+    {% elif kind == 'money' %}
+      <input name="{{ field }}" type="number" step="0.01" min="0.01" value="{{ row[field] or '' }}" required data-msg="Додатне число">
+    {% else %}
+      <input name="{{ field }}" value="{{ row[field] or '' }}" required {% if field == 'full_name' %}minlength="5" data-msg="Щонайменше 5 символів"{% endif %}>
+    {% endif %}
+  </label>
+  {% if errors[field] %}<div class="err">{{ errors[field] }}</div>{% endif %}
+  {% endfor %}
+  <div class="row"><button>Зберегти</button><a href="/list/{{ name }}">Скасувати</a></div>
+</form>
+{% endblock %}
