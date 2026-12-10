@@ -1,0 +1,41 @@
+# ЛР3 — бібліотека: PostgreSQL 17 + планувальник відкладених операцій.
+# Запуск:  docker compose up -d
+# Консоль: docker compose exec db psql -U postgres -d library_lab3
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: lab3_db
+    environment:
+      POSTGRES_DB: library_lab3
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres       # навчальний пароль
+      TZ: Europe/Kyiv
+      PGTZ: Europe/Kyiv
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/sql:ro,z
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "library_lab3"]
+      interval: 3s
+      retries: 20
+
+  # Рівень 3, крок 2: кожні 15 секунд викликає процедуру, що виконує відкладені операції,
+  # час яких настав (аналог cron усередині Docker, працює однаково на Windows, macOS і Linux).
+  scheduler:
+    image: postgres:17-alpine
+    container_name: lab3_scheduler
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: postgres
+    command: >
+      sh -c 'while true; do
+               psql -h db -U postgres -d library_lab3 -qtAc "CALL run_due_jobs()" 2>/dev/null;
+               sleep 15;
+             done'
+
+volumes:
+  pgdata:
