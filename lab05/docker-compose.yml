@@ -1,0 +1,31 @@
+# ЛР5 — керування БД СТО «АвтоДрайв», оптимізація й автоматизація (PostgreSQL 17)
+# Запуск:   docker compose up -d
+# Консоль:  docker compose exec db psql -U postgres -d sto
+# Кроки:    docker compose exec db psql -U postgres -d sto -f /sql/01_bulk_data.sql   (і далі за номерами)
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: lab5_db
+    # pg_stat_statements збирає статистику виконання запитів (рівень 3, моніторинг)
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    environment:
+      POSTGRES_DB: sto
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres          # навчальний пароль
+      TZ: Europe/Kyiv
+      PGTZ: Europe/Kyiv
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata5:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro,z   # схема і дані з ЛР4
+      - ./sql:/sql:ro,z                                # кроки лабораторної
+      - ./backups:/backups:z                           # резервні копії pg_dump
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "sto"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata5:
