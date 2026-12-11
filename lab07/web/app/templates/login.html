@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth">
+  <form method="post" class="box form">
+    <h1>Вхід</h1>
+    {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Логін <input name="username" required autofocus></label>
+    <label>Пароль <input name="password" type="password" required></label>
+    <button>Увійти</button>
+  </form>
+  <div class="box"><h3>Демо-облікові записи</h3><p class="muted">Пароль для всіх: <code>drive2026</code></p>
+    <table class="grid">{% for u in demo %}<tr><td><code>{{ u.username }}</code></td><td>{{ u.profile.full_name }}</td><td>{{ roles[u.role] }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

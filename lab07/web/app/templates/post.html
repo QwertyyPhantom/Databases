@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<article id="post" class="post"><p class="muted">Завантаження…</p></article>
+<section class="comments box">
+  <h2>Коментарі <span id="ccount"></span></h2>
+  <form id="comment-form" class="cform" data-validate>
+    {% if user %}
+      <textarea name="text" rows="3" placeholder="Ваш коментар…" required minlength="2" maxlength="2000"></textarea>
+      <button>Надіслати</button>
+      {% if user.role == 'reader' %}<small class="muted">Коментарі читачів з'являються після перевірки модератором.</small>{% endif %}
+    {% else %}<p><a href="/login?next=/p/{{ slug }}">Увійдіть</a>, щоб коментувати й оцінювати.</p>{% endif %}
+  </form>
+  <div id="comments"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>initPost({{ slug|tojson }});</script>{% endblock %}

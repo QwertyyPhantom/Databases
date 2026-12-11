@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Журнал АвтоДрайв{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><span>⚙</span> Журнал <b>АвтоДрайв</b></a>
+  <nav>
+    <a href="/">Стрічка</a>
+    <a href="/map">Мапа</a>
+    <a href="/analytics">Аналітика</a>
+    {% if user and user.role in ('admin', 'author') %}<a href="/new" class="accent">+ Новий пост</a>{% endif %}
+    {% if user and user.role == 'admin' %}<a href="/moderation">Модерація</a>{% endif %}
+    <a href="/docs" target="_blank">API</a>
+  </nav>
+  <div class="who">
+    {% if user %}
+      <a href="/notifications" class="bell" title="Сповіщення">🔔{% if unread %}<i>{{ unread }}</i>{% endif %}</a>
+      <span>{{ user.profile.full_name }} <small>{{ roles[user.role] }}</small></span>
+      <a href="/logout">Вийти</a>
+    {% else %}
+      <a href="/login" class="btn small">Увійти</a>
+    {% endif %}
+  </div>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>СТО «АвтоДрайв», Луцьк · поради майстрів і відповіді на питання водіїв</footer>
+<script>window.ME = {{ ({'id': user._id|string, 'username': user.username, 'role': user.role} if user else None)|tojson }};</script>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

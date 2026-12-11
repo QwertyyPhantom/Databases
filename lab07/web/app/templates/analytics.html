@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="headline"><h1>Аналітична панель</h1><small id="cache" class="muted"></small></div>
+<div id="kpis" class="kpis"></div>
+<div class="charts">
+  <div class="box"><h3>Перегляди по місяцях</h3><canvas id="c_views"></canvas></div>
+  <div class="box"><h3>Пости за рубриками</h3><canvas id="c_cats"></canvas></div>
+  <div class="box"><h3>Топ-10 авторів за кількістю постів</h3><canvas id="c_authors"></canvas></div>
+  <div class="box"><h3>Коментарі</h3><canvas id="c_comments"></canvas></div>
+</div>
+<div class="box"><h3>Топ-10 авторів</h3><table class="grid" id="authors"></table></div>
+{% endblock %}
+{% block scripts %}<script src="/static/chart.umd.min.js"></script><script>initAnalytics();</script>{% endblock %}

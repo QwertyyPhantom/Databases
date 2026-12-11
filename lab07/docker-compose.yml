@@ -1,0 +1,67 @@
+# ЛР7 — «Журнал АвтоДрайв»: блог СТО на MongoDB з вебзастосунком (FastAPI) і порівнянням з PostgreSQL
+#   mongo     — MongoDB 8 в режимі набору реплік з одного вузла (потрібен для транзакцій при версіонуванні постів)
+#   postgres  — реляційна копія тієї самої схеми для порівняльних тестів продуктивності
+#   web       — вебзастосунок і REST API: http://localhost:8001  (документація API: http://localhost:8001/docs)
+# Запуск:  docker compose up -d --build
+#          docker compose exec web python -m app.seed        # колекції з валідацією, індекси і тестові дані
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: lab7_mongo
+    command: ["mongod", "--replSet", "rs7", "--bind_ip_all"]
+    environment:
+      TZ: Europe/Kyiv
+    ports:
+      - "27021:27017"            # Compass: mongodb://localhost:27021/?directConnection=true
+    volumes:
+      - mongo7:/data/db
+      - ./mongo:/mongo:ro,z      # скрипти mongosh для демонстрації запитів
+    healthcheck:
+      # перша перевірка ініціалізує набір реплік, наступні лише переконуються, що вузол основний
+      test: ["CMD", "mongosh", "--quiet", "--eval",
+             "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs7', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }; db.hello().isWritablePrimary || quit(1)"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: lab7_pg
+    environment:
+      POSTGRES_DB: blog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres        # навчальний пароль
+      TZ: Europe/Kyiv
+    ports:
+      - "5437:5432"
+    volumes:
+      - pg7:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro,z    # реляційна схема блогу
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "blog"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    container_name: lab7_web
+    depends_on:
+      mongo: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    environment:
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs7
+      MONGO_DB: autodrive_blog
+      PG_URL: postgresql://postgres:postgres@postgres:5432/blog
+      SECRET_KEY: change-me-in-production
+      TZ: Europe/Kyiv
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./compare:/srv/compare:z         # скрипт порівняння і його результати
+      - ./docs:/srv/docs:z
+    restart: unless-stopped
+
+volumes:
+  mongo7:
+  pg7:

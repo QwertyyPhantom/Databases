@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Редагування поста' if post else 'Новий пост' }}</h1>
+<form id="editor" class="box form" data-slug="{{ post.slug if post else '' }}" novalidate>
+  <label>Заголовок <input name="title" value="{{ post.title if post else '' }}" required minlength="3" maxlength="200"></label>
+  <div class="row2">
+    <label>Рубрика <select name="category" required><option value="">— оберіть —</option>
+      {% for c in categories %}<option {{ 'selected' if post and post.category.name == c.name }}>{{ c.name }}</option>{% endfor %}</select></label>
+    <label>Статус <select name="status">
+      {% for s, t in [('published', 'опублікувати'), ('draft', 'чернетка'), ('archived', 'в архів')] %}
+      <option value="{{ s }}" {{ 'selected' if post and post.status == s }}>{{ t }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Короткий опис <textarea name="excerpt" rows="2" maxlength="400">{{ post.excerpt if post else '' }}</textarea></label>
+  <label>Текст <textarea name="content" rows="10" required minlength="20">{{ post.content if post else '' }}</textarea></label>
+  <label>Теги (через кому, до 10) <input name="tags" list="taglist" value="{{ post.tags|join(', ') if post else '' }}"></label>
+  <datalist id="taglist">{% for t in all_tags %}<option value="{{ t }}">{% endfor %}</datalist>
+  <fieldset><legend>Геолокація (необов'язково)</legend>
+    <div class="row3">
+      <label>Місце <input name="place_name" value="{{ post.place_name if post and post.place_name else '' }}" placeholder="Луцьк, вул. …"></label>
+      <label>Довгота <input name="lng" type="number" step="0.0001" min="-180" max="180" value="{{ post.location.coordinates[0] if post and post.location else '' }}"></label>
+      <label>Широта <input name="lat" type="number" step="0.0001" min="-90" max="90" value="{{ post.location.coordinates[1] if post and post.location else '' }}"></label>
+    </div>
+  </fieldset>
+  <div id="form-error" class="msg error" hidden></div>
+  <div class="actions"><button>{{ 'Зберегти нову версію' if post else 'Опублікувати' }}</button>
+    {% if post %}<a href="/history/{{ post.slug }}">Історія змін (версія {{ post.version }})</a>{% endif %}</div>
+</form>
+{% endblock %}
+{% block scripts %}<script>initEditor();</script>{% endblock %}

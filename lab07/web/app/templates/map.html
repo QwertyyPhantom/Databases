@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/static/leaflet/leaflet.css">{% endblock %}
+{% block content %}
+<h1>Пости на мапі</h1>
+<p class="muted">Клацніть на мапі, щоб знайти пости в радіусі (запит <code>$geoNear</code> до індексу 2dsphere).</p>
+<div class="maprow">
+  <div id="map"></div>
+  <div class="box"><label>Радіус, км <input id="radius" type="number" value="5" min="1" max="200"></label>
+    <div id="near"><p class="muted">Оберіть точку на мапі</p></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/leaflet/leaflet.js"></script>
+<script>initMap({{ points|tojson }});</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Поради майстрів СТО і досвід водіїв Волині</h1>
+  <form id="filters" class="filters">
+    <input name="q" placeholder="Пошук у заголовках і тексті…" autocomplete="off">
+    <select name="category"><option value="">усі рубрики</option>
+      {% for c in categories %}<option>{{ c.name }}</option>{% endfor %}</select>
+    <select name="sort"><option value="new">нові</option><option value="popular">популярні</option>
+      <option value="rating">за рейтингом</option><option value="relevance">за релевантністю</option></select>
+    <button>Знайти</button>
+  </form>
+</section>
+<div class="layout">
+  <div>
+    <div id="active-tags" class="chips"></div>
+    <p id="summary" class="muted"></p>
+    <div id="feed" class="cards"></div>
+    <div id="pager" class="pager"></div>
+  </div>
+  <aside>
+    <div class="box"><h3>Теги</h3>
+      <div class="seg"><label><input type="radio" name="mode" value="all" checked> усі вибрані</label>
+        <label><input type="radio" name="mode" value="any"> будь-який</label></div>
+      <div id="tags" class="chips"></div></div>
+    <div class="box"><h3>Найпопулярніше</h3><ol id="popular"></ol><small id="cache" class="muted"></small></div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script>initFeed();</script>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Модерація коментарів</h1>
+<p class="muted">Коментарі читачів чекають перевірки. Після схвалення автор поста отримує сповіщення.</p>
+<div id="queue"></div>
+{% endblock %}
+{% block scripts %}<script>initModeration();</script>{% endblock %}
